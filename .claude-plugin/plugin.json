@@ -1,0 +1,10 @@
+{
+  "name": "citadel",
+  "version": "0.1.0",
+  "description": "Cryptographic posture as evidence from Claude Code: seal BASTION assessments and policy decisions into a post-quantum signed, append-only log, and verify it offline.",
+  "author": { "name": "NorthWind Cipher", "url": "https://northwind-cipher.netlify.app/" },
+  "homepage": "https://github.com/Northwind-Cipher/citadel",
+  "repository": "https://github.com/Northwind-Cipher/citadel",
+  "license": "BUSL-1.1",
+  "keywords": ["post-quantum", "evidence", "transparency-log", "ml-dsa", "audit", "cbom"]
+}

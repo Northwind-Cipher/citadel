@@ -1,0 +1,56 @@
+{
+  "name": "@northwind-cipher/citadel",
+  "version": "0.1.0",
+  "description": "Citadel: cryptographic posture as evidence. Seals each BASTION assessment and policy decision into a hybrid post-quantum signed, append-only log that anyone can verify offline.",
+  "license": "BUSL-1.1",
+  "author": "NorthWind Cipher Private Limited",
+  "homepage": "https://github.com/Northwind-Cipher/citadel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Northwind-Cipher/citadel.git"
+  },
+  "keywords": [
+    "post-quantum",
+    "evidence",
+    "transparency-log",
+    "ml-dsa",
+    "cbom",
+    "compliance-evidence",
+    "ci"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "citadel": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@northwind-cipher/bastion": "github:Northwind-Cipher/bastion",
+    "cool-nwc": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

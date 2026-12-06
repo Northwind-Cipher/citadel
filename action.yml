@@ -1,0 +1,58 @@
+name: Citadel posture gate
+description: Seal a BASTION cryptography assessment and policy decision into the repository's Citadel evidence log, and fail the job when the policy fails. Citadel records and proves; it does not enforce at runtime.
+author: NorthWind Cipher
+branding:
+  icon: lock
+  color: gray-dark
+inputs:
+  path:
+    description: Repository directory.
+    default: "."
+  policy:
+    description: Policy file (defaults to bastion.policy.json if present).
+    default: ""
+  signing-key:
+    description: The CITADEL_SIGNING_KEY secret. Without it the gate decides but does not seal a record.
+    default: ""
+  bundle:
+    description: Write an evidence bundle for the new record to this file.
+    default: ""
+outputs:
+  passed:
+    description: "true when the policy passed."
+    value: ${{ steps.gate.outputs.passed }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - name: Build Citadel
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+        npm ci --no-audit --no-fund && npm run build
+    - name: Gate
+      id: gate
+      shell: bash
+      env:
+        CITADEL: ${{ github.action_path }}/dist/cli.js
+        TARGET: ${{ inputs.path }}
+        POLICY: ${{ inputs.policy }}
+        CITADEL_SIGNING_KEY: ${{ inputs.signing-key }}
+        BUNDLE: ${{ inputs.bundle }}
+      run: |
+        args=(gate "$TARGET")
+        if [ -n "$POLICY" ]; then args+=(--policy "$POLICY"); fi
+        set +e
+        node "$CITADEL" "${args[@]}"
+        code=$?
+        set -e
+        if [ $code -eq 0 ]; then echo "passed=true" >> "$GITHUB_OUTPUT"; else echo "passed=false" >> "$GITHUB_OUTPUT"; fi
+        if [ -n "$BUNDLE" ] && [ -n "$CITADEL_SIGNING_KEY" ]; then node "$CITADEL" export "$TARGET" -o "$BUNDLE"; fi
+        if [ $code -gt 1 ]; then exit $code; fi
+    - name: Fail on policy
+      if: ${{ steps.gate.outputs.passed != 'true' }}
+      shell: bash
+      run: exit 1

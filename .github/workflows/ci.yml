@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Fetch GitHub dependencies over HTTPS
+        run: |
+          git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+          git config --global url."https://github.com/".insteadOf git@github.com:
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: No committed keys
+        run: |
+          if git ls-files | grep -Ei '\.(pem|key)$|secret'; then exit 1; fi
+          if git grep -nE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; then exit 1; fi
